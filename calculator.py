@@ -5,18 +5,26 @@ pygame.init()
 font = pygame.font.Font(None,36)
 width = 600
 height = 400
+cal_h = height - 40
+cal_w = width - 40
+
 
 screen = pygame.display.set_mode((width, height))
 pygame.display.set_caption("My Pygame Window")
 
 but_value = ""
 expression = list()
+operation  = ""
+
+
 
 
 running = True
 
 a = 0
 b = 0
+c = 0
+current_ans = 0
 
 
 result_shown = False
@@ -41,10 +49,11 @@ def check_integer(c):
     return c    
 
 def calculator_check(operator):
-    
+    global c
 
     if operator == "+":
         c = a+b
+        
         
 
     elif operator == "-":
@@ -69,10 +78,10 @@ def calculator_check(operator):
     return c
 
 def draw_display(but_value):
-    x = 40
-    y = 40
-    dis_w = width - 80
-    dis_h = 65
+    x = 20 + 20
+    y = 20 + 20
+    dis_w = cal_w - 40
+    dis_h = cal_h * 0.20
 
     padding = 15
 
@@ -89,88 +98,137 @@ def draw_display(but_value):
 
 def draw_button():
     gap = 10
-    but_wid = 110
-    but_het = 50
+    display_height = cal_h * 0.20
+    but_area_het = cal_h - display_height - 60
+    total_gap = 10 * 4
+
+    available_height = but_area_het - total_gap
+    but_het = available_height/5
+
+    available_width = (cal_w - 40) - (gap * 3)
+    but_wid = available_width / 4
+
+    wide_but_wid = (but_wid * 2) + gap
+
+    
+
+    start_x = 20 + 20
+    start_y = 20 + display_height + 20 + 20
+
 
     but_lst = [
         ['1','2','3','+'],
         ['4','5','6','-'],
         ['7','8','9','*'],
-        ['c','0','=','/']
+        ['.','0','=','/'],
+        ['c','ac']
         ]
 
-    x = 40
-    y  = 130
+    for row in range(5):
 
-    xe = 150
-    ye = 180 
+        if row == 4:
+            y = start_y + 4 * (but_het + gap)
 
-    for row in range(4):
-        for col in range(4):
+            # C button
+            x = start_x
+            pygame.draw.rect(screen, (255,165,0),
+                             (x, y, wide_but_wid, but_het),
+                             border_radius=12)
 
+            text_surface = font.render("C", True, (255,255,255))
+            text_rect = text_surface.get_rect(
+                center=(x + wide_but_wid/2, y + but_het/2)
+            )
+            screen.blit(text_surface, text_rect)
 
-            pygame.draw.rect(screen,(255,165,0),(x,y,but_wid,but_het),border_radius=12)
+            # AC button
+            x = start_x + 2 * (but_wid + gap)
+            pygame.draw.rect(screen, (255,165,0),
+                             (x, y, wide_but_wid, but_het),
+                             border_radius=12)
 
-            
-                
-            text_surface = font.render(but_lst[row][col],True,(255,255,255))
-            text_rect = text_surface.get_rect(center=(x+but_wid/2,y+but_het/2))
-            screen.blit(text_surface,text_rect)
+            text_surface = font.render("AC", True, (255,255,255))
+            text_rect = text_surface.get_rect(
+                center=(x + wide_but_wid/2, y + but_het/2)
+            )
+            screen.blit(text_surface, text_rect)
 
-             
+        else:
+            for col in range(4):
 
+                x = start_x + col * (but_wid + gap)
+                y = start_y + row * (but_het + gap)
 
-            x = xe + gap # updating x position 
-            xe = x + but_wid
+                pygame.draw.rect(screen, (255,165,0),
+                                 (x, y, but_wid, but_het),
+                                 border_radius=12)
 
-                
-       # row changed
-        x = 40
-        xe = x + but_wid
-        y = ye + gap 
-        ye = ye + but_het + gap
+                text_surface = font.render(
+                    but_lst[row][col], True, (255,255,255)
+                )
+
+                text_rect = text_surface.get_rect(
+                    center=(x + but_wid/2, y + but_het/2)
+                )
+
+                screen.blit(text_surface, text_rect)
+        
+        
+        
+        
 
             
 def check_button(mouse_x,mouse_y):
     gap = 10
-    but_wid = 110
-    but_het = 50
 
-    x = 40
-    y  = 130
+    but_area_het = cal_h - (cal_h * 0.20) - 60
+    available_height = but_area_het - (gap * 4)
+    but_het = available_height / 5
 
-    xe = 150
-    ye = 180
+    available_width = (cal_w - 40) - (gap * 3)
+    but_wid = available_width / 4
+
+    start_x = 40
+    start_y = 40 + (cal_h * 0.20) + 20
+
+    wide_but_wid = (but_wid * 2) + gap
 
     but_lst = [
         ['1','2','3','+'],
         ['4','5','6','-'],
         ['7','8','9','*'],
-        ['c','0','=','/']
+        ['.','0','=','/'],
+        ['c','ac']
     ]
 
-    for row in range(4):
-        for col in range(4):
+    for row in range(5):
+        y = start_y + row * (but_het + gap)
 
-            
-            but_rec = pygame.Rect(x,y,but_wid,but_het)
-            if but_rec.collidepoint(mouse_x,mouse_y):
-                return but_lst[row][col]
+        if row == 4:
+            # C button
+            x = start_x
+            but_rec = pygame.Rect(x, y, wide_but_wid, but_het)
 
-            
+            if but_rec.collidepoint(mouse_x, mouse_y):
+                return "c"
 
+            # AC button
+            x = start_x + 2 * (but_wid + gap)
+            but_rec = pygame.Rect(x, y, wide_but_wid, but_het)
 
-                pass
+            if but_rec.collidepoint(mouse_x, mouse_y):
+                return "ac"
 
-            x = xe + gap
-            xe = x + but_wid
+        else:
+            for col in range(4):
+                x = start_x + col * (but_wid + gap)
 
-        x = 40
-        xe = x + but_wid
-        y = ye + gap
-        ye = ye + but_het + gap
- 
-    
+                but_rec = pygame.Rect(x, y, but_wid, but_het)
+
+                if but_rec.collidepoint(mouse_x, mouse_y):
+                    return but_lst[row][col]
+
+    return None
 
 while running:
     for event in pygame.event.get():
@@ -192,7 +250,14 @@ while running:
                             result_shown = False
                             
                         but_value += clicked_but
-                        
+
+                    elif clicked_but == "c":
+                         but_value = "" 
+
+                    elif clicked_but == "ac":
+                        but_value = ""
+                        expression.clear()   
+                        result_shown = False   
                     else:
 
                         
@@ -206,46 +271,68 @@ while running:
 
                 else:
 
-                    result_shown = True
+                    
                   
                     expression.append(but_value) # it appends the last no after click "="
 
                     
 
                     for i in range(len(expression)):
-
-                        
-
+#
+#                        
+#
                         if  i+2 < len(expression):
-                            if expression[i] in "+-/*" and expression[i+2] in "-+/": 
-
+                            if expression[i] in "+-/*" and expression[i+2] in "-+/" and expression[i+1]=="": 
                                 but_value = "error"
                                 break
-                                
 
+                            # separte loops for bodmas
+
+                         
+                    opr = 1
+                    while( opr < len(expression) ):
+                            if expression[opr] in "/*":
+                                operation = expression[opr] 
+                                a = float(expression[opr-1]) 
+                                if opr+1 < len(expression):
+                                    if expression[opr+1] =="":
+                                        b = 0
+                                    else:
+                                       b = float(expression[opr+1]) 
+
+                                current_ans = str(calculator_check(operation))
+                                expression[opr] = current_ans
+                                del expression[opr+1]
+                                del expression[opr-1]  
+                                opr = 1       
+                            else:
+                                opr += 2 
+
+                            
+
+                    opr = 1
+                    while( opr < len(expression)):
+                            if expression[opr] in "+-":
+                                operation = expression[opr]
+                                a = float(expression[opr-1]) 
+                                if opr+1 < len(expression):
+                                    if expression[opr+1] =="":
+                                        b = 0
+                                    else:
+                                        b = float(expression[opr+1]) 
+                                current_ans = str(calculator_check(operation))
+                                expression[opr] = current_ans
+                                del expression[opr+1]
+                                del expression[opr-1]
+                                opr = 1
+                            else:
+                                opr += 2    
                               
-
-                        if expression[i] not in "+-*/":
-
-                            a = float(expression[i])
-
-                            if  i+2 < len(expression):
-
-                                
-                                if expression[i+2] == "":
-                                    b = 0
-
-                                
-                                else:
-                                    b = float(expression[i+2])
-                                    
-                            
-                        else:
-                            but_value = str(calculator_check(expression[i]))
-                            
                         
-
+        
                         
+                    but_value = "".join(expression)
+                    result_shown = True    
                     expression.clear()# clear list for new calculation
                     
 
