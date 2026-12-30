@@ -72,7 +72,8 @@ def calculator_check(operator):
         except ZeroDivisionError:
             return "error"
             
-
+    elif operator == "**":
+        c = a**b
 
     c = check_integer(c)
     return c
@@ -251,8 +252,17 @@ while running:
                             
                         but_value += clicked_but
 
+                    elif clicked_but == ".":
+                        if result_shown == True or but_value == "error":
+                            but_value = "" 
+                            result_shown = False
+                        if but_value.count(".") < 1:    
+                            but_value += clicked_but
+                        
+
                     elif clicked_but == "c":
                          but_value = "" 
+                         
 
                     elif clicked_but == "ac":
                         but_value = ""
@@ -261,9 +271,9 @@ while running:
                     else:
 
                         
-                        expression.append(but_value) 
+
                         
-                     
+                        expression.append(but_value) 
 
 
                         expression.append(clicked_but)  # this value value will always need to operator at this moment
@@ -278,10 +288,16 @@ while running:
                     
 
                     for i in range(len(expression)):
-#
-#                        
-#
+
+                        
                         if  i+2 < len(expression):
+
+                            if expression[i] == "*" and expression[i+1] == "" and expression[i+2] == "*":
+                                expression[i] = expression[i] + expression[i+2]
+                                del expression[i+1] 
+                                del expression[i+1]
+
+
                             if expression[i] in "+-/*" and expression[i+2] in "-+/" and expression[i+1]=="": 
                                 but_value = "error"
                                 break
@@ -290,21 +306,46 @@ while running:
 
                          
                     opr = 1
+                    
                     while( opr < len(expression) ):
+                            if expression[opr] == "**":
+                                operation = expression[opr]
+                                new_in = -2
+                                while(new_in >= -len(expression)):
+
+                                    if expression[new_in] == "**":
+                                        a = float(expression[new_in-1])
+                                        if expression[new_in+1] == "":
+                                            b = 0
+                                        else:
+                                            b = float(expression[new_in+1])
+                                        current_ans = str(calculator_check(operation))
+                                        expression[new_in] = current_ans
+                                        del expression[new_in-1]    
+                                        del expression[new_in+1]
+
+                                    else:
+
+                                        new_in += -2  
+
+                            else:
+                                opr += 2             
+                    opr = 1                     
+                    while(opr < len(expression)):
                             if expression[opr] in "/*":
                                 operation = expression[opr] 
                                 a = float(expression[opr-1]) 
                                 if opr+1 < len(expression):
                                     if expression[opr+1] =="":
-                                        b = 0
+                                      b = 0
                                     else:
-                                       b = float(expression[opr+1]) 
+                                      b = float(expression[opr+1]) 
 
                                 current_ans = str(calculator_check(operation))
                                 expression[opr] = current_ans
                                 del expression[opr+1]
                                 del expression[opr-1]  
-                                opr = 1       
+                                opr = 1  
                             else:
                                 opr += 2 
 
